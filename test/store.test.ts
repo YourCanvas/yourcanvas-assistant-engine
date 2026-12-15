@@ -405,7 +405,7 @@ test("step 32 (W-ASK, 6 December 2026): the messages of before are about no widg
   assert.equal(talks.widget(sent, 0)?.picture, "UE5H");
 });
 
-test("step 33: no message waits in a conversation of before, and no account's source is known; a new one waits and goes with its conversation", (t) => {
+test("step 33 (pending messages): no message waits in a conversation of before, and no account's source is known; a new one waits and goes with its conversation", (t) => {
   const home = tempHome(t);
   const old = openStore(home, STEPS.slice(0, 11));
   assert.equal(version(old), 32);
@@ -590,7 +590,7 @@ test("step 43 (widgets-partial, 10 December 2026): a tile made from the gallery 
   assert.deepEqual(origins.slice(-3), [{ from: "gallery", widget: "weather", version: 1 }, { from: "assistant" }, null]);
 });
 
-test("step 44: in-flight asks move from status asking to inflight, and existing tasks default since_run to 0", (t) => {
+test("step 44 (in-flight approvals): in-flight asks move from status asking to inflight, and existing tasks default since_run to 0", (t) => {
   const home = tempHome(t);
   const old = openStore(home, STEPS.slice(0, 22));
   assert.equal(version(old), 43);
