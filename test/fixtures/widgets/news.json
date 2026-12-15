@@ -1,0 +1,79 @@
+{
+  "format": 6,
+  "id": "news",
+  "version": 1,
+  "group": "follow",
+  "wall": "sea-of-cloud",
+  "name": "News from a feed",
+  "line": "The newest headlines of a news site you choose, every half hour.",
+  "taskName": "News from {feed.host}",
+  "when": { "rrule": "FREQ=MINUTELY;INTERVAL=30" },
+  "asks": {
+    "feed": {
+      "kind": "address",
+      "label": "The feed's address",
+      "sample": { "value": "https://example.com/news.xml" }
+    }
+  },
+  "steps": [
+    {
+      "id": "feed",
+      "source": "feeds",
+      "operation": "items.list",
+      "input": { "limit": 10 },
+      "settings": { "feed": { "$ask": "feed" } }
+    }
+  ],
+  "tile": {
+    "view": {
+      "type": "repeat",
+      "items": { "$from": "feed", "path": "items" },
+      "limit": 4,
+      "fill": true,
+      "divide": true,
+      "item": {
+        "type": "row",
+        "gap": "sm",
+        "children": [
+          {
+            "type": "col",
+            "gap": "xs",
+            "children": [
+              {
+                "type": "text",
+                "role": "title",
+                "value": { "$item": "title", "as": "text" },
+                "key": "text",
+                "lines": 2
+              },
+              {
+                "type": "text",
+                "role": "meta",
+                "value": { "$item": "published", "as": "time" },
+                "key": "small",
+                "lines": 1
+              }
+            ],
+            "grow": true
+          }
+        ]
+      }
+    }
+  },
+  "sample": {
+    "feed": {
+      "items": [
+        { "title": "Night trains to Vienna return from December", "published": "2026-11-26T08:35:00Z" },
+        { "title": "Utrecht opens Europe's longest bike tunnel", "published": "2026-11-26T07:00:00Z" }
+      ]
+    }
+  },
+  "i18n": {
+    "nl": {
+      "name": "Nieuws uit een feed",
+      "line": "De nieuwste koppen van een nieuwssite die je kiest, elk halfuur.",
+      "taskName": "Nieuws van {feed.host}",
+      "asks": { "feed": { "label": "Het adres van de feed" } }
+    }
+  }
+}

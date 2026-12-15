@@ -1,0 +1,44 @@
+{
+  "format": 6,
+  "id": "inbox",
+  "version": 1,
+  "group": "day",
+  "wall": "lake-mcdonald",
+  "name": "Your inbox",
+  "line": "How many of the newest mails in your Gmail inbox are unread, every 15 minutes.",
+  "taskName": "Inbox of {account.gmail}",
+  "when": { "rrule": "FREQ=MINUTELY;INTERVAL=15" },
+  "steps": [{ "id": "inbox", "source": "gmail", "operation": "inbox.list" }],
+  "tile": {
+    "view": {
+      "type": "col",
+      "gap": "sm",
+      "children": [
+        {
+          "type": "text",
+          "role": "figure",
+          "value": { "count": { "$from": "inbox", "path": "items", "where": { "field": "unread", "equals": true } } },
+          "key": "value"
+        },
+        { "type": "text", "role": "meta", "value": "unread", "key": "label", "lines": 2 },
+        {
+          "type": "text",
+          "role": "meta",
+          "value": "in your inbox",
+          "key": "detail",
+          "lines": 2,
+          "priority": "low"
+        }
+      ]
+    }
+  },
+  "sample": { "inbox": { "items": [{ "unread": true }, { "unread": true }, { "unread": true }, { "unread": false }] } },
+  "i18n": {
+    "nl": {
+      "name": "Je inbox",
+      "line": "Hoeveel van de nieuwste mails in je Gmail-inbox ongelezen zijn, elk kwartier.",
+      "taskName": "Inbox van {account.gmail}",
+      "tile": { "texts": { "view.children.1.value": "ongelezen", "view.children.2.value": "in je inbox" } }
+    }
+  }
+}

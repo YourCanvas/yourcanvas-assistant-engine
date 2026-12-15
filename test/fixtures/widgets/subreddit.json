@@ -1,0 +1,59 @@
+{
+  "format": 6,
+  "id": "subreddit",
+  "version": 1,
+  "group": "follow",
+  "wall": "city-blue-hour",
+  "name": "A subreddit",
+  "line": "What a subreddit you pick talks about, every hour.",
+  "taskName": "A subreddit",
+  "when": { "rrule": "FREQ=HOURLY" },
+  "settings": { "subreddit": { "kind": "text", "label": "Subreddit", "pick": "Pick a subreddit", "sample": "Utrecht" } },
+  "steps": [
+    {
+      "id": "posts",
+      "source": "reddit",
+      "operation": "feed.list",
+      "input": { "subreddit": { "$setting": "subreddit" }, "sort": "hot", "limit": 10 }
+    }
+  ],
+  "tile": {
+    "view": {
+      "type": "repeat",
+      "items": { "$from": "posts", "path": "items" },
+      "limit": 4,
+      "fill": true,
+      "divide": true,
+      "item": {
+        "type": "row",
+        "gap": "sm",
+        "children": [
+          { "type": "text", "role": "title", "value": { "$item": "score", "as": "number" }, "key": "lead" },
+          {
+            "type": "col",
+            "gap": "xs",
+            "children": [
+              {
+                "type": "text",
+                "role": "title",
+                "value": { "$item": "title", "as": "text" },
+                "key": "text",
+                "lines": 2
+              }
+            ],
+            "grow": true
+          }
+        ]
+      }
+    }
+  },
+  "sample": {
+    "posts": {
+      "items": [
+        { "score": 212, "title": "The bike tunnel under Centraal opens" },
+        { "score": 96, "title": "Where to watch the fireworks" }
+      ]
+    }
+  },
+  "i18n": { "nl": { "name": "Een subreddit", "line": "Waar een subreddit die je kiest over praat, elk uur." } }
+}

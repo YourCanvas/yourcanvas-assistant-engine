@@ -1,0 +1,58 @@
+{
+  "format": 11,
+  "id": "weather",
+  "version": 1,
+  "group": "day",
+  "wall": "valley-cloud",
+  "name": "Weather",
+  "line": "The temperature where you are, fresh every hour.",
+  "taskName": "Weather",
+  "when": { "rrule": "FREQ=HOURLY" },
+  "settings": {
+    "place": {
+      "kind": "place",
+      "label": "Place",
+      "pick": "Pick your place",
+      "sample": { "name": "Utrecht", "region": "Utrecht", "country": "Netherlands", "latitude": 52.09, "longitude": 5.12 }
+    }
+  },
+  "steps": [
+    {
+      "id": "now",
+      "source": "weather",
+      "operation": "forecast.now",
+      "input": { "lat": { "$setting": "place", "field": "latitude" }, "lon": { "$setting": "place", "field": "longitude" } }
+    }
+  ],
+  "tile": {
+    "view": {
+      "type": "col",
+      "gap": "sm",
+      "children": [
+        {
+          "type": "text",
+          "role": "figure",
+          "value": { "$from": "now", "path": "temperature", "as": "number", "unit": "celsius" },
+          "key": "value"
+        },
+        {
+          "type": "text",
+          "role": "meta",
+          "value": "{place.name}",
+          "key": "detail",
+          "lines": 2,
+          "priority": "low"
+        }
+      ]
+    }
+  },
+  "sample": { "now": { "temperature": 11 } },
+  "i18n": {
+    "nl": {
+      "name": "Het weer",
+      "line": "De temperatuur waar je bent, elk uur vers.",
+      "taskName": "Weer",
+      "settings": { "place": { "label": "Plaats", "pick": "Kies je plaats" } }
+    }
+  }
+}

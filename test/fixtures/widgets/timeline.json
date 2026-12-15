@@ -1,0 +1,63 @@
+{
+  "format": 6,
+  "id": "timeline",
+  "version": 1,
+  "group": "follow",
+  "wall": "misty-forest",
+  "name": "Your X timeline",
+  "line": "The posts X puts first on your timeline, every hour.",
+  "taskName": "X timeline of {account.x}",
+  "when": { "rrule": "FREQ=HOURLY" },
+  "steps": [{ "id": "timeline", "source": "x", "operation": "home.list", "input": { "limit": 10 } }],
+  "tile": {
+    "view": {
+      "type": "repeat",
+      "items": { "$from": "timeline", "path": "items" },
+      "limit": 4,
+      "fill": true,
+      "divide": true,
+      "item": {
+        "type": "row",
+        "gap": "sm",
+        "children": [
+          {
+            "type": "col",
+            "gap": "xs",
+            "children": [
+              {
+                "type": "text",
+                "role": "title",
+                "value": { "$item": "text", "as": "text" },
+                "key": "text",
+                "lines": 2
+              },
+              {
+                "type": "text",
+                "role": "meta",
+                "value": { "$item": "name", "as": "text" },
+                "key": "small",
+                "lines": 1
+              }
+            ],
+            "grow": true
+          }
+        ]
+      }
+    }
+  },
+  "sample": {
+    "timeline": {
+      "items": [
+        { "text": "A2 closed tonight near Maarssen", "name": "Rijkswaterstaat" },
+        { "text": "Utrecht wins the European cycling city award", "name": "Gemeente Utrecht" }
+      ]
+    }
+  },
+  "i18n": {
+    "nl": {
+      "name": "Je tijdlijn op X",
+      "line": "De posts die X bovenaan je tijdlijn zet, elk uur.",
+      "taskName": "Tijdlijn van {account.x}"
+    }
+  }
+}

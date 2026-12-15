@@ -1,0 +1,28 @@
+{
+  "name": "yourcanvas-assistant-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Your Canvas assistant engine: keeps a person's tasks and runs them.",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "yourcanvas-comments",
+    "test": "node --test --import ./test/support/preload.ts 'test/**/*.test.ts'",
+    "test:heavy": "node --test --test-concurrency=1 'test/heavy/*.heavy.ts'"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@yourcanvas/protocol": "https://github.com/YourCanvas/yourcanvas-protocol/releases/download/v0.1.145/yourcanvas-protocol-0.1.145.tgz",
+    "ajv": "8.20.0",
+    "jpeg-js": "0.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2"
+  }
+}

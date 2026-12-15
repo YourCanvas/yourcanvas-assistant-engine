@@ -1,0 +1,8 @@
+{
+  "version": "2.1.329",
+  "releases": "https://downloads.claude.ai/claude-code-releases",
+  "sha256": {
+    "linux-arm64": "8489e2c7ba7846b4681b84e559fed4ed5bb265e129e21dc9de9e322157fb2bea",
+    "linux-x64": "30e2724e2aecb1bf5dc9f3130901afb71c5fa229051c190a6d7ad9aff6378d6d"
+  }
+}

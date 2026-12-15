@@ -1,0 +1,14 @@
+{
+  "name": "morning summary",
+  "kind": "one question",
+  "what": {
+    "steps": [
+      { "id": "mail", "account": "your-gmail-account-id", "operation": "inbox.list", "input": {} },
+      { "id": "x", "account": "your-x-account-id", "operation": "home.list", "input": { "limit": 20 } },
+      { "id": "reddit", "account": "your-reddit-account-id", "operation": "feed.list", "input": { "subreddit": "nederland", "sort": "hot", "limit": 25 } }
+    ],
+    "prompt": "Summarise my morning for me: my three newest mails, my X timeline and r/nederland. Mail: the three newest by the time they were received, each with who sent it, its subject, in a sentence or two what it is about, and whether I need to do something. X: the few posts most worth knowing, with who posted them. r/nederland: what is going on, in a few bullets. Write short Markdown under three headings: Mail, X, r/nederland. Use only what the reads gave; when a read gave nothing, say so under its heading."
+  },
+  "accounts": ["your-gmail-account-id", "your-x-account-id", "your-reddit-account-id"],
+  "when": { "rrule": "FREQ=DAILY;BYHOUR=7;BYMINUTE=0", "timeZone": "Europe/Amsterdam" }
+}

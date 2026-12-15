@@ -1,0 +1,649 @@
+{
+  "format": 14,
+  "id": "whatsapp-chats",
+  "version": 3,
+  "group": "day",
+  "wall": "valley-cloud",
+  "name": "Your chats on WhatsApp",
+  "line": "The WhatsApp chats you choose, with their latest message. Opening one marks it read on your phone too. Every 30 minutes.",
+  "taskName": "Chosen WhatsApp chats of {account.whatsapp}",
+  "when": {
+    "rrule": "FREQ=MINUTELY;INTERVAL=30"
+  },
+  "settings": {
+    "chats": {
+      "kind": "list",
+      "label": "Chats",
+      "pick": "Which chats should it follow?",
+      "from": {
+        "source": "whatsapp",
+        "operation": "chats.list",
+        "input": {
+          "limit": 60
+        },
+        "items": "items",
+        "value": "name",
+        "label": "name"
+      },
+      "max": 10,
+      "sample": [
+        "Priya Shah",
+        "Climbing crew",
+        "Tom Becker",
+        "Sam Ortiz",
+        "Lena Fischer"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "chats",
+      "source": "whatsapp",
+      "operation": "chats.list",
+      "input": {
+        "limit": 60
+      }
+    },
+    {
+      "id": "picked",
+      "list": {
+        "from": [
+          {
+            "$from": "chats",
+            "items": "items"
+          }
+        ],
+        "where": [
+          {
+            "field": "name",
+            "in": {
+              "$setting": "chats"
+            }
+          }
+        ],
+        "limit": 10
+      }
+    }
+  ],
+  "tile": {
+    "label": "Chats",
+    "sub": "{account.whatsapp}",
+    "view": {
+      "type": "repeat",
+      "items": {
+        "$from": "picked",
+        "path": "items"
+      },
+      "fill": true,
+      "divide": true,
+      "more": "{n} more",
+      "empty": "No recent messages from them",
+      "item": {
+        "type": "row",
+        "gap": "sm",
+        "align": "start",
+        "tap": "open",
+        "children": [
+          {
+            "type": "avatar",
+            "name": {
+              "$item": "name"
+            },
+            "size": "sm",
+            "priority": "low",
+            "slot": "Faces"
+          },
+          {
+            "type": "col",
+            "gap": "none",
+            "grow": true,
+            "children": [
+              {
+                "type": "row",
+                "gap": "sm",
+                "align": "base",
+                "children": [
+                  {
+                    "type": "text",
+                    "role": "title",
+                    "value": {
+                      "$item": "name"
+                    },
+                    "lines": 1,
+                    "grow": true
+                  },
+                  {
+                    "type": "text",
+                    "role": "meta",
+                    "value": {
+                      "$item": "lastAt",
+                      "as": "time"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gap": "sm",
+                "align": "center",
+                "children": [
+                  {
+                    "type": "text",
+                    "role": "body",
+                    "parts": [
+                      {
+                        "$item": "lastSender"
+                      },
+                      {
+                        "cases": {
+                          "on": {
+                            "$item": "lastSender"
+                          },
+                          "when": [
+                            {
+                              "is": {
+                                "matches": "\\S"
+                              },
+                              "value": " · "
+                            }
+                          ],
+                          "otherwise": ""
+                        }
+                      },
+                      {
+                        "$item": "lastMessage"
+                      }
+                    ],
+                    "lines": 1,
+                    "grow": true
+                  },
+                  {
+                    "type": "badge",
+                    "value": {
+                      "$item": "unread",
+                      "as": "number"
+                    },
+                    "tone": "hi",
+                    "when": {
+                      "on": {
+                        "$item": "unread"
+                      },
+                      "is": {
+                        "above": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "detail": {
+      "view": {
+        "type": "repeat",
+        "items": {
+          "$from": "picked",
+          "path": "items"
+        },
+        "divide": true,
+        "more": "{n} more",
+        "empty": "No recent messages from them",
+        "item": {
+          "type": "row",
+          "gap": "sm",
+          "align": "start",
+          "tap": "open",
+          "children": [
+            {
+              "type": "avatar",
+              "name": {
+                "$item": "name"
+              },
+              "size": "sm",
+              "priority": "low",
+              "slot": "Faces"
+            },
+            {
+              "type": "col",
+              "gap": "none",
+              "grow": true,
+              "children": [
+                {
+                  "type": "row",
+                  "gap": "sm",
+                  "align": "base",
+                  "children": [
+                    {
+                      "type": "text",
+                      "role": "title",
+                      "value": {
+                        "$item": "name"
+                      },
+                      "lines": 1,
+                      "grow": true
+                    },
+                    {
+                      "type": "text",
+                      "role": "meta",
+                      "value": {
+                        "$item": "lastAt",
+                        "as": "time"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "gap": "sm",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "role": "body",
+                      "parts": [
+                        {
+                          "$item": "lastSender"
+                        },
+                        {
+                          "cases": {
+                            "on": {
+                              "$item": "lastSender"
+                            },
+                            "when": [
+                              {
+                                "is": {
+                                  "matches": "\\S"
+                                },
+                                "value": " · "
+                              }
+                            ],
+                            "otherwise": ""
+                          }
+                        },
+                        {
+                          "$item": "lastMessage"
+                        }
+                      ],
+                      "lines": 2,
+                      "grow": true
+                    },
+                    {
+                      "type": "badge",
+                      "value": {
+                        "$item": "unread",
+                        "as": "number"
+                      },
+                      "tone": "hi",
+                      "when": {
+                        "on": {
+                          "$item": "unread"
+                        },
+                        "is": {
+                          "above": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "open": {
+        "read": {
+          "source": "whatsapp",
+          "operation": "chat.messages",
+          "input": {
+            "chat": {
+              "$item": "name"
+            }
+          }
+        },
+        "view": {
+          "type": "col",
+          "gap": "md",
+          "children": [
+            {
+              "type": "text",
+              "role": "head",
+              "value": {
+                "$item": "name"
+              },
+              "lines": 2
+            },
+            {
+              "type": "thread",
+              "items": {
+                "$open": "messages"
+              },
+              "text": {
+                "$item": "text"
+              },
+              "media": {
+                "cases": {
+                  "on": {
+                    "$item": "media"
+                  },
+                  "when": [
+                    {
+                      "is": {
+                        "equals": "image"
+                      },
+                      "value": "Photo"
+                    },
+                    {
+                      "is": {
+                        "equals": "video"
+                      },
+                      "value": "Video"
+                    },
+                    {
+                      "is": {
+                        "equals": "sticker"
+                      },
+                      "value": "Sticker"
+                    }
+                  ],
+                  "otherwise": "Attachment"
+                }
+              },
+              "at": {
+                "$item": "at",
+                "as": "time"
+              },
+              "sender": {
+                "$item": "sender"
+              },
+              "mine": {
+                "$item": "fromMe"
+              },
+              "more": "{n} older",
+              "empty": "No messages to show"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "size": {
+    "wide": {
+      "w": 2,
+      "h": 4
+    },
+    "medium": {
+      "w": 3,
+      "h": 6
+    },
+    "narrow": {
+      "w": 4,
+      "h": 8
+    }
+  },
+  "sample": {
+    "chats": {
+      "items": [
+        {
+          "name": "Priya Shah",
+          "lastMessage": "Are we still on for Saturday? I can bring the board games",
+          "lastSender": "",
+          "lastAt": "2026-12-09T11:52:00Z",
+          "unread": 2,
+          "muted": false,
+          "pinned": true
+        },
+        {
+          "name": "Climbing crew",
+          "lastMessage": "Wall is booked for Thursday at 19:30, who's in?",
+          "lastSender": "Jonas",
+          "lastAt": "2026-12-09T11:40:00Z",
+          "unread": 7,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Mum",
+          "lastMessage": "Did you get the photos from Sunday?",
+          "lastSender": "",
+          "lastAt": "2026-12-09T10:15:00Z",
+          "unread": 1,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Tom Becker",
+          "lastMessage": "Thanks for the drill! Dropping it off tonight",
+          "lastSender": "",
+          "lastAt": "2026-12-09T09:03:00Z",
+          "unread": 0,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Book club",
+          "lastMessage": "Next pick is The Overstory. Plenty of time to read it",
+          "lastSender": "Hannah",
+          "lastAt": "2026-12-08T20:31:00Z",
+          "unread": 4,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Sam Ortiz",
+          "lastMessage": "Photo",
+          "lastSender": "",
+          "lastAt": "2026-12-08T12:05:00Z",
+          "unread": 1,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Lena Fischer",
+          "lastMessage": "Happy birthday! Have a lovely day",
+          "lastSender": "",
+          "lastAt": "2026-12-06T08:30:00Z",
+          "unread": 0,
+          "muted": false,
+          "pinned": false
+        }
+      ]
+    },
+    "picked": {
+      "items": [
+        {
+          "name": "Priya Shah",
+          "lastMessage": "Are we still on for Saturday? I can bring the board games",
+          "lastSender": "",
+          "lastAt": "2026-12-09T11:52:00Z",
+          "unread": 2,
+          "muted": false,
+          "pinned": true
+        },
+        {
+          "name": "Climbing crew",
+          "lastMessage": "Wall is booked for Thursday at 19:30, who's in?",
+          "lastSender": "Jonas",
+          "lastAt": "2026-12-09T11:40:00Z",
+          "unread": 7,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Tom Becker",
+          "lastMessage": "Thanks for the drill! Dropping it off tonight",
+          "lastSender": "",
+          "lastAt": "2026-12-09T09:03:00Z",
+          "unread": 0,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Sam Ortiz",
+          "lastMessage": "Photo",
+          "lastSender": "",
+          "lastAt": "2026-12-08T12:05:00Z",
+          "unread": 1,
+          "muted": false,
+          "pinned": false
+        },
+        {
+          "name": "Lena Fischer",
+          "lastMessage": "Happy birthday! Have a lovely day",
+          "lastSender": "",
+          "lastAt": "2026-12-06T08:30:00Z",
+          "unread": 0,
+          "muted": false,
+          "pinned": false
+        }
+      ]
+    }
+  },
+  "i18n": {
+    "nl": {
+      "name": "Je chats op WhatsApp",
+      "line": "De WhatsApp-chats die je kiest, met het laatste bericht. Open je er een, dan staat die ook op je telefoon als gelezen. Elk halfuur.",
+      "taskName": "Gekozen WhatsApp-chats van {account.whatsapp}",
+      "settings": {
+        "chats": {
+          "label": "Chats",
+          "pick": "Welke chats wil je volgen?"
+        }
+      },
+      "tile": {
+        "label": "Chats",
+        "texts": {
+          "view.more": "nog {n}",
+          "view.empty": "Geen recente berichten van ze",
+          "detail.view.more": "nog {n}",
+          "detail.view.empty": "Geen recente berichten van ze",
+          "detail.open.view.children.1.more": "{n} eerdere",
+          "detail.open.view.children.1.empty": "Geen berichten om te tonen",
+          "detail.open.view.children.1.media.cases.when.0.value": "Foto",
+          "detail.open.view.children.1.media.cases.when.1.value": "Video",
+          "detail.open.view.children.1.media.cases.when.2.value": "Sticker",
+          "detail.open.view.children.1.media.cases.otherwise": "Bijlage"
+        }
+      },
+      "sample": {
+        "chats": {
+          "items": [
+            {
+              "name": "Priya Shah",
+              "lastMessage": "Gaat zaterdag nog door? Ik neem de spelletjes mee",
+              "lastSender": "",
+              "lastAt": "2026-12-09T11:52:00Z",
+              "unread": 2,
+              "muted": false,
+              "pinned": true
+            },
+            {
+              "name": "Climbing crew",
+              "lastMessage": "De wand is geboekt voor donderdag om 19:30, wie doet mee?",
+              "lastSender": "Jonas",
+              "lastAt": "2026-12-09T11:40:00Z",
+              "unread": 7,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Mam",
+              "lastMessage": "Heb je de foto's van zondag gekregen?",
+              "lastSender": "",
+              "lastAt": "2026-12-09T10:15:00Z",
+              "unread": 1,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Tom Becker",
+              "lastMessage": "Bedankt voor de boor! Ik breng hem vanavond terug",
+              "lastSender": "",
+              "lastAt": "2026-12-09T09:03:00Z",
+              "unread": 0,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Leesclub",
+              "lastMessage": "Volgende boek is De Boomzang. Tijd zat om het te lezen",
+              "lastSender": "Hanna",
+              "lastAt": "2026-12-08T20:31:00Z",
+              "unread": 4,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Sam Ortiz",
+              "lastMessage": "Foto",
+              "lastSender": "",
+              "lastAt": "2026-12-08T12:05:00Z",
+              "unread": 1,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Lena Fischer",
+              "lastMessage": "Gefeliciteerd! Fijne dag vandaag",
+              "lastSender": "",
+              "lastAt": "2026-12-06T08:30:00Z",
+              "unread": 0,
+              "muted": false,
+              "pinned": false
+            }
+          ]
+        },
+        "picked": {
+          "items": [
+            {
+              "name": "Priya Shah",
+              "lastMessage": "Gaat zaterdag nog door? Ik neem de spelletjes mee",
+              "lastSender": "",
+              "lastAt": "2026-12-09T11:52:00Z",
+              "unread": 2,
+              "muted": false,
+              "pinned": true
+            },
+            {
+              "name": "Climbing crew",
+              "lastMessage": "De wand is geboekt voor donderdag om 19:30, wie doet mee?",
+              "lastSender": "Jonas",
+              "lastAt": "2026-12-09T11:40:00Z",
+              "unread": 7,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Tom Becker",
+              "lastMessage": "Bedankt voor de boor! Ik breng hem vanavond terug",
+              "lastSender": "",
+              "lastAt": "2026-12-09T09:03:00Z",
+              "unread": 0,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Sam Ortiz",
+              "lastMessage": "Foto",
+              "lastSender": "",
+              "lastAt": "2026-12-08T12:05:00Z",
+              "unread": 1,
+              "muted": false,
+              "pinned": false
+            },
+            {
+              "name": "Lena Fischer",
+              "lastMessage": "Gefeliciteerd! Fijne dag vandaag",
+              "lastSender": "",
+              "lastAt": "2026-12-06T08:30:00Z",
+              "unread": 0,
+              "muted": false,
+              "pinned": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}
