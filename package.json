@@ -12,7 +12,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "yourcanvas-comments",
-    "test": "node --test --import ./test/support/preload.ts 'test/**/*.test.ts'",
+    "test": "node --test --test-global-setup=./test/support/run.ts --import ./test/support/preload.ts 'test/**/*.test.ts'",
     "test:heavy": "node --test --test-concurrency=1 'test/heavy/*.heavy.ts'"
   },
   "dependencies": {

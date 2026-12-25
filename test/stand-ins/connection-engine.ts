@@ -61,14 +61,19 @@ function canonical(fields: Record<string, string | number>): string {
   return `{${Object.keys(fields).sort().map((k) => `${JSON.stringify(k)}:${JSON.stringify(fields[k])}`).join(",")}}`;
 }
 
-const ajv = new Ajv({ strict: false, validateFormats: false, allErrors: true });
+const ajv = new Ajv({ strict: false, validateFormats: false, allErrors: true, code: { optimize: false } });
 ajv.addSchema({ ...CODES_SCHEMA, $id: "codes.json" });
 ajv.addSchema(DOCUMENT, "protocol");
 const schema = (name: string) => ajv.getSchema(`protocol#/components/schemas/${name}`)!;
 
-const compile = (described: object) => ajv.compile(JSON.parse(JSON.stringify(described).replaceAll('"#/components/', '"protocol#/components/')));
+type Check = () => ValidateFunction;
 
-function answers(op: any): Record<string, ValidateFunction | undefined | "not JSON"> {
+function compile(described: object): Check {
+  let check: ValidateFunction | undefined;
+  return () => (check ??= ajv.compile(JSON.parse(JSON.stringify(described).replaceAll('"#/components/', '"protocol#/components/'))));
+}
+
+function answers(op: any): Record<string, Check | undefined | "not JSON"> {
   return Object.fromEntries(Object.entries(op.responses ?? {}).map(([status, response]: [string, any]) => {
     if (response.$ref) response = DOCUMENT.components.responses[response.$ref.split("/").at(-1)];
     const json = response.content?.["application/json"];
@@ -76,7 +81,7 @@ function answers(op: any): Record<string, ValidateFunction | undefined | "not JS
   }));
 }
 
-const EVENTS: Record<string, ValidateFunction> = Object.fromEntries(
+const EVENTS: Record<string, Check> = Object.fromEntries(
   Object.entries(DOCUMENT["x-events"] as Record<string, { schema: object }>).map(([type, e]) => [type, compile(e.schema)]),
 );
 
@@ -103,6 +108,10 @@ const OPERATIONS = Object.entries(DOCUMENT.paths as Record<string, Record<string
     };
   }),
 );
+
+export function compileProtocol(): void {
+  for (const check of [...OPERATIONS.flatMap((op) => Object.values(op.answers)), ...Object.values(EVENTS)]) if (typeof check === "function") check();
+}
 
 export interface StandInConnectionEngine {
   url: string;
@@ -295,7 +304,7 @@ export async function startStandInConnectionEngine({ now }: { now: () => number 
         const named = String(status) in op.answers ? String(status) : /^2/.test(String(status)) ? undefined : "default" in op.answers ? "default" : undefined;
         const check = named && op.answers[named];
         const why = named === undefined ? `status ${status} is not described`
-          : check === "not JSON" ? "the description gives this answer another type than JSON" : check ? mismatch(check, data) : undefined;
+          : check === "not JSON" ? "the description gives this answer another type than JSON" : check ? mismatch(check(), data) : undefined;
         if (why) {
           self.drift.push(`${op.key} answered ${status} ${String(JSON.stringify(data)).slice(0, 200)}: ${why}`);
           [status, data] = [500, { error: `The stand-in's answer to ${op.key} does not match the protocol: ${why}` }];
@@ -365,7 +374,7 @@ export async function startStandInConnectionEngine({ now }: { now: () => number 
       self.held.clear();
     },
     emit(type: string, data: unknown) {
-      const why = EVENTS[type] ? mismatch(EVENTS[type], data) : "no such event type";
+      const why = EVENTS[type] ? mismatch(EVENTS[type](), data) : "no such event type";
       if (why) return void self.drift.push(`the event ${type} ${String(JSON.stringify(data)).slice(0, 200)}: ${why}`);
       for (const res of streams) if (!res.writableEnded) res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
     },
