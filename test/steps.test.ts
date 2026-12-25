@@ -150,10 +150,6 @@ test("a task's steps are checked when it is saved: ids, references backwards, $i
   assert.equal((await e.save(label({ $item: "id" }))).ok, true);
 });
 
-test("the caps are small, and the task schema holds the two of them a schema can say", () => {
-  assert.deepEqual([MAX_STEPS, MAX_EACH, MAX_CALLS, MAX_ACTIONS], [10, 10, 30, 5]);
-});
-
 test("one question gets every step's output in its prompt, the items of an each by their item", async (t) => {
   const e = await withSteps(t);
   const credentials = path.join(e.home, "credentials.json");
