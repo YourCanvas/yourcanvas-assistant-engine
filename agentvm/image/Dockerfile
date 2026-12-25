@@ -1,6 +1,6 @@
 # Claude Code is not in it: its licence keeps it out of a ready-made image, so a run gets it in /agent/harness.
 # No sign-in and no token in it: the harness gets its config folder from the run, never from here.
-FROM node:26-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 ARG CODEX_VERSION=0.171.0
 ARG OPENCODE_VERSION=2.4.1
 ARG OPENCODE_SHA256_ARM64=cb28cf94541aeb62a4b2ea5997a99b5dd6bae595a772f36fbe279299f2032a4f
